@@ -1,6 +1,6 @@
 # 2048 手表版
 
-为 HarmonyOS 手表制作的 2048。根目录是 **Watch 4/5、Ultimate 等智能手表**使用的 ArkTS 版；`lite/` 是 **GT、Watch D、Fit 等运动手表**使用的 Lite Wearable 版。两套共用同一套游戏规则，但技术栈和安装方式不同。
+为 HarmonyOS 手表制作的 2048。本目录 `hm-2048/` 是 **Watch 4/5、Ultimate 等智能手表**使用的 ArkTS 版；同级目录 `hm-2048-lite/` 是 **GT、Watch D、Fit 等运动手表**使用的 Lite Wearable 版。两套是不同的应用（包名分别为 `com.linglab.watch2048` 与 `com.linglab.watch2048.lite`），共用同一套游戏规则，但技术栈和安装方式不同。
 
 ArkTS 版界面按手表屏幕重新排布，没有直接照搬手机版：整个界面收敛在一块固定的 233vp 圆形安全画布内，在 466×466（320dpi）手表上为 1:1 显示，在更小或更大的圆屏上整体等比缩放。
 
@@ -31,15 +31,16 @@ ArkTS 版界面按手表屏幕重新排布，没有直接照搬手机版：整�
 
 ## 两个版本
 
-| | 根目录 `entry/` | `lite/` |
+| | 本工程 `hm-2048/entry/` | 独立工程 `hm-2048-lite/entry/` |
 | --- | --- | --- |
 | 设备 | Watch 4/5、Ultimate 等智能手表 | GT、Watch D、Fit 等运动手表 |
 | 技术栈 | ArkTS + ArkUI（Stage） | JS + HML + CSS（FA） |
 | 设备类型 | `wearable` | `liteWearable` |
+| 包名 | `com.linglab.watch2048` | `com.linglab.watch2048.lite` |
 | 安装 | hdc / DevEco Run | 手机「应用调测助手」 |
 | 签名 | 可自动签名 | 必须手动签名 |
 
-运动手表的详细构建、签名和安装步骤见 [`lite/README.md`](lite/README.md)。`lite/` 已在本机完成 hvigor 编译与打包（`BUILD SUCCESSFUL`），产物为 `dist/watch2048-lite-1.0.0-unsigned.hap` 和同名的 `.bin`；尚未做 GT/Fit 真机安装验证。
+运动手表的详细构建、签名和安装步骤见 `../hm-2048-lite/README.md`。两个工程各自独立构建与签名，不能打进同一个 APP（一个 HAP 只能声明一种 deviceType，且 FA 与 Stage 模型不能在同一应用内混合）。运动手表版尚未做 GT/Fit 真机安装验证。
 
 ## 兼容性（ArkTS 版）
 
@@ -50,7 +51,7 @@ ArkTS 版界面按手表屏幕重新排布，没有直接照搬手机版：整�
 - 布局以 233vp 为基准，按屏幕短边等比缩放，缩放范围 0.6–1.25
 - 包名：`com.linglab.watch2048`
 
-> 根目录工程只声明了 `wearable`，不能安装到手机、平板或 Lite Wearable（GT/Fit）上；运动手表请用 `lite/`。
+> 本工程只声明了 `wearable`，不能安装到手机、平板或 Lite Wearable（GT/Fit）上；运动手表请用同级目录 `hm-2048-lite/`。
 
 ## 构建
 
@@ -114,36 +115,34 @@ Game2048 core: all tests passed.
 ## 项目结构
 
 ```text
-2048/
-├─ AppScope/                         应用级配置与图标
-├─ entry/
-│  ├─ src/main/
-│  │  ├─ ets/
-│  │  │  ├─ entryability/EntryAbility.ets
-│  │  │  ├─ game/Game2048.ets       纯逻辑，可脱离 ArkUI 测试
-│  │  │  └─ pages/Index.ets         全部界面、手势、动画、存档
-│  │  ├─ resources/                 颜色、字符串、图标
-│  │  └─ module.json5               wearable 模块声明
-│  └─ build/                        构建产物（未签名 HAP）
-├─ preview/
-│  ├─ watch-preview.html            可交互设计预览
-│  └─ watch-*.png                   四种状态截图
-├─ tests/run-tests.mjs              逻辑测试
-├─ tools/
-│  ├─ build.ps1                     命令行构建
-│  ├─ test.ps1                      运行测试
-│  └─ make_icon.py                  图标生成脚本（可选）
-├─ lite/                            运动手表（GT/Fit）Lite Wearable 版
-│  ├─ entry/src/main/js/MainAbility/
-│  │  ├─ common/Game2048.js         纯逻辑，ES5
-│  │  └─ pages/index/                HML + CSS + JS
-│  ├─ tests/run-tests.mjs            Lite 逻辑测试
-│  └─ README.md                      独立构建、签名与安装说明
-├─ dist/watch2048-1.0.0-unsigned.hap
-└─ README.md
+D:/wkb/2048/
+├─ hm-2048/                          本工程：智能手表 App（Stage / ArkTS）
+│  ├─ AppScope/                      应用级配置与图标
+│  ├─ entry/
+│  │  ├─ src/main/
+│  │  │  ├─ ets/
+│  │  │  │  ├─ entryability/EntryAbility.ets
+│  │  │  │  ├─ game/Game2048.ets     纯逻辑，可脱离 ArkUI 测试
+│  │  │  │  └─ pages/Index.ets       全部界面、手势、动画、存档
+│  │  │  ├─ resources/               颜色、字符串、图标
+│  │  │  └─ module.json5             wearable 模块声明
+│  │  └─ build/                      构建产物
+│  ├─ preview/                       设计预览与上架截图素材
+│  ├─ tests/run-tests.mjs            逻辑测试
+│  ├─ tools/                         构建、测试与截图生成脚本
+│  ├─ dist/                          HAP 与 AGC 上架截图
+│  └─ README.md
+└─ hm-2048-lite/                     独立工程：运动手表 App（FA / JS）
+   ├─ entry/src/main/js/MainAbility/
+   │  ├─ common/Game2048.js          纯逻辑，ES5
+   │  └─ pages/index/                HML + CSS + JS
+   ├─ tools/build.ps1 / test.ps1     本工程自己的构建与测试
+   ├─ tests/run-tests.mjs            Lite 逻辑测试
+   ├─ dist/                          Lite HAP 与 BIN
+   └─ README.md                      构建、签名与安装说明
 ```
 
-> `lite/` 是独立工程，用 DevEco Studio 单独打开 `lite/` 构建；根目录的 hvigor 配置只包含 `entry`，不会把 `lite/` 编进智能手表包。
+> 两个工程各自有独立的 `build-profile.json5` 和 hvigor 配置，用 DevEco Studio 分别打开构建。包名不同、设备类型不同，分别上架。
 
 ## 实现说明
 
@@ -207,20 +206,20 @@ Game2048 core: all tests passed.
 未验证：
 
 - 两版都没有在真实手表上安装运行。本机没有连接手表，因此触控手感、真实字体宽度、振动强度和动效帧率仍需实机确认。
-- 未生成华为签名。ArkTS 版可在 DevEco Studio 自动签名；Lite 版必须手动签名后通过手机「应用调测助手」安装。
+- ArkTS 版已用发布证书签名（`entry-default-signed.hap`）；Lite 版因包名改为 `com.linglab.watch2048.lite`，现有 Profile 不匹配，需先在 AGC 为该包名申请发布 Profile 后重新签名，再通过手机「应用调测助手」安装。
 
 ## 产物校验
 
 ```text
-dist/watch2048-1.0.0-unsigned.hap
+hm-2048/dist/watch2048-1.0.0-unsigned.hap
 大小：325,226 bytes
 SHA-256：DBF2EC474D8E1058B218E341BD74C83DB8F5843B94F0796C94E5743628BA72F7
 
-dist/watch2048-lite-1.0.0-unsigned.hap
+hm-2048-lite/dist/watch2048-lite-1.0.0-unsigned.hap
 大小：396,815 bytes
 SHA-256：444D0169129DD78B152000AEDF5F4BFA3CC8DAFD63FBEC2A9EC255921904AEE6
 
-dist/watch2048-lite-1.0.0-unsigned.bin
+hm-2048-lite/dist/watch2048-lite-1.0.0-unsigned.bin
 大小：396,665 bytes
 SHA-256：B172BBDFDC4448452FC6C1263AE0577B7E83CA96DCAE01D81AE9011D24F7FA34
 ```
