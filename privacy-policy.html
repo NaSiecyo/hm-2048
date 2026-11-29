@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>2048 手表版 - 隐私政策</title>
+  <style>
+    :root {
+      --bg: #0b0f14;
+      --surface: #141a22;
+      --border: #293544;
+      --text: #e8eef5;
+      --muted: #9aa8b8;
+      --accent: #f2b237;
+      --accent-soft: rgba(242, 178, 55, .12);
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: system-ui, -apple-system, "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif;
+      line-height: 1.85;
+      -webkit-font-smoothing: antialiased;
+    }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .wrap { max-width: 860px; margin: 0 auto; padding: 0 24px; }
+
+    header {
+      padding: 56px 0 40px;
+      border-bottom: 1px solid var(--border);
+      background: radial-gradient(560px 260px at 88% 0%, rgba(242, 178, 55, .12), transparent 70%);
+    }
+    .kicker { color: var(--accent); font-size: 13px; letter-spacing: 2px; margin: 0 0 10px; }
+    h1 { font-size: clamp(28px, 5vw, 40px); margin: 0; line-height: 1.25; }
+    .meta { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 22px; }
+    .meta span {
+      font-size: 13px; color: var(--muted); padding: 5px 12px;
+      border: 1px solid var(--border); border-radius: 999px; background: var(--surface);
+    }
+    .intro { color: #ccd6e0; margin: 22px 0 0; font-size: 15px; }
+
+    nav.toc {
+      margin: 32px 0 6px; padding: 20px 24px;
+      border: 1px solid var(--border); border-radius: 14px; background: var(--surface);
+    }
+    nav.toc strong { display: block; font-size: 14px; margin-bottom: 10px; }
+    nav.toc ol { margin: 0; padding-left: 20px; columns: 2; column-gap: 28px; }
+    nav.toc li { font-size: 14px; margin: 3px 0; break-inside: avoid; }
+
+    section { padding-top: 34px; }
+    h2 {
+      font-size: 20px; line-height: 1.4; margin: 0 0 12px;
+      padding-left: 13px; border-left: 3px solid var(--accent);
+    }
+    h3 { font-size: 16px; margin: 22px 0 6px; }
+    p, li { color: #ccd6e0; font-size: 15px; }
+    p { margin: 8px 0; }
+    ul, ol { padding-left: 22px; margin: 8px 0; }
+    li { margin: 5px 0; }
+    strong.hl { color: var(--text); }
+
+    .callout {
+      border: 1px solid var(--border); border-left: 3px solid var(--accent);
+      border-radius: 10px; background: var(--accent-soft);
+      padding: 14px 18px; margin: 18px 0;
+    }
+    .callout p { margin: 0; font-size: 14px; }
+
+    .table-box { border: 1px solid var(--border); border-radius: 12px; overflow: hidden; margin: 16px 0; }
+    table { width: 100%; border-collapse: collapse; font-size: 14px; }
+    th, td { text-align: left; padding: 12px 15px; border-bottom: 1px solid var(--border); vertical-align: top; }
+    th { color: var(--accent); background: var(--surface); font-weight: 600; }
+    td { color: #ccd6e0; }
+    tr:last-child td { border-bottom: none; }
+    code {
+      font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+      font-size: .92em; background: var(--surface); padding: 1px 5px; border-radius: 4px; color: #f6d89a;
+    }
+
+    footer {
+      margin-top: 56px; padding: 26px 0 40px; border-top: 1px solid var(--border);
+      color: var(--muted); font-size: 13px; display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap;
+    }
+    @media (max-width: 680px) {
+      nav.toc ol { columns: 1; }
+      header { padding: 40px 0 32px; }
+    }
+    @media print {
+      body { background: #fff; color: #111; }
+      header { background: none; border-color: #ccc; }
+      nav.toc, .table-box, .callout { background: #fff; border-color: #ccc; }
+      h1, h2, h3, .kicker, strong.hl, th { color: #111; }
+      p, li, td, .meta span, footer { color: #333; }
+      code { background: #f4f4f4; color: #333; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap">
+      <p class="kicker">PRIVACY POLICY</p>
+      <h1>2048 手表版隐私政策</h1>
+      <div class="meta">
+        <span>生效日期：2026 年 11 月 29 日</span>
+        <span>适用版本：1.0.0</span>
+        <span>开发者：dsh</span>
+        <span>包名：com.linglab.watch2048</span>
+      </div>
+      <p class="intro">本政策说明 2048 手表版（包括智能手表 ArkTS 版与运动手表 Lite Wearable 版，以下合称“本应用”）如何处理信息。我们遵循最小必要原则：本应用是一款离线单机游戏，不需要账号，也不上传您的游戏数据。</p>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <nav class="toc">
+      <strong>目录</strong>
+      <ol>
+        <li><a href="#s1">政策适用范围</a></li>
+        <li><a href="#s2">我们收集的信息</a></li>
+        <li><a href="#s3">本机存储的数据</a></li>
+        <li><a href="#s4">权限使用说明</a></li>
+        <li><a href="#s5">网络访问与第三方</a></li>
+        <li><a href="#s6">儿童隐私</a></li>
+        <li><a href="#s7">数据安全与您的控制</a></li>
+        <li><a href="#s8">政策更新</a></li>
+        <li><a href="#s9">联系我们</a></li>
+      </ol>
+    </nav>
+
+    <section id="s1">
+      <h2>1. 政策适用范围</h2>
+      <p>本政策适用于本应用的全部功能，包括游戏棋盘、撤销与重新开始、得分与历史最佳记录、胜负提示、自动存档，以及运动手表版的振动反馈。两个版本共用包名 <code>com.linglab.watch2048</code>，在数据与权限处理上的差异已在相关章节分别说明。</p>
+    </section>
+
+    <section id="s2">
+      <h2>2. 我们收集的信息</h2>
+      <div class="callout"><p><strong class="hl">本应用不收集任何个人信息。</strong>不要求注册或登录，不索取姓名、手机号、邮箱、通讯录、位置、照片、录音等个人资料，也不进行用户画像或行为追踪。</p></div>
+      <p>应用运行时唯一产生并保留的数据是游戏状态：当前棋盘各方格的数值、本局得分、历史最佳成绩，以及“本局胜利提示是否已确认”的标记。这些数据全部保存在您的手表本机，不离开设备。</p>
+    </section>
+
+    <section id="s3">
+      <h2>3. 本机存储的数据</h2>
+      <p>为保证您可以随时中断并继续游戏，本应用会在本地保存以下内容：</p>
+      <div class="table-box">
+        <table>
+          <thead><tr><th>数据项</th><th>内容</th><th>用途</th></tr></thead>
+          <tbody>
+            <tr><td><code>best</code></td><td>历史最高分（数字）</td><td>在游戏界面展示历史最佳成绩</td></tr>
+            <tr><td><code>saved</code></td><td>棋盘 16 个格子的数值、本局得分、可撤销状态</td><td>退出、切后台或重新打开时恢复上一局</td></tr>
+            <tr><td><code>winAck</code></td><td>本局胜利提示是否已确认</td><td>避免同一局反复弹出胜利面板</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>智能手表版使用 HarmonyOS 的 <code>@kit.ArkData</code> preferences 接口写入应用私有存储；运动手表版使用 <code>@system.storage</code> 接口。两者均只在应用自身的数据空间内读写，不涉及共享存储或外部存储卡。上述数据不包含任何可用于识别您身份的信息。</p>
+    </section>
+
+    <section id="s4">
+      <h2>4. 权限使用说明</h2>
+      <p>本应用按最小必要原则申请权限，不会在后台使用，也不会将权限用于游戏之外的目的。</p>
+      <div class="table-box">
+        <table>
+          <thead><tr><th>版本</th><th>权限</th><th>使用目的</th></tr></thead>
+          <tbody>
+            <tr>
+              <td>智能手表版（wearable）</td>
+              <td>未声明敏感权限</td>
+              <td>游戏与存档仅使用系统基础能力，无需位置、相机、麦克风、通讯录等权限</td>
+            </tr>
+            <tr>
+              <td>运动手表版（liteWearable）</td>
+              <td><code>ohos.permission.VIBRATE</code></td>
+              <td>仅在应用使用时，为方块合并与游戏结束提供触觉反馈；可在系统设置中关闭</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="s5">
+      <h2>5. 网络访问与第三方</h2>
+      <ul>
+        <li><strong class="hl">不联网：</strong>应用运行时不发起网络请求，不需要网络连接即可完整游玩。</li>
+        <li><strong class="hl">不共享：</strong>我们不会向任何第三方出售、出租或共享您的信息，因为本应用不收集、不上传此类信息。</li>
+        <li><strong class="hl">无第三方 SDK：</strong>应用未集成广告、统计分析、崩溃上报或社交分享 SDK，不含追踪标识符。</li>
+      </ul>
+    </section>
+
+    <section id="s6">
+      <h2>6. 儿童隐私</h2>
+      <p>本应用为通用益智游戏，不面向 14 岁以下儿童，也不会有意收集儿童个人信息。如果您发现儿童在使用本应用并产生了任何您认为需要删除的数据，可通过下方联系方式与我们联系；由于本应用不上传数据，您也可以直接清除应用数据完成删除。</p>
+    </section>
+
+    <section id="s7">
+      <h2>7. 数据安全与您的控制</h2>
+      <ul>
+        <li>游戏数据仅保存在手表本地的应用私有空间，采用同步写入以减少切换后台时的数据丢失。</li>
+        <li>我们没有服务器副本，因此不会发生服务端数据泄露或数据跨境传输。</li>
+        <li>您可以随时通过手表的系统设置清除本应用数据，或卸载本应用；对应存档与历史最佳成绩将被删除且无法恢复。</li>
+        <li>由于这些数据存储在您的设备上，设备本身的解锁密码、备份策略等由您自行管理。</li>
+      </ul>
+    </section>
+
+    <section id="s8">
+      <h2>8. 政策更新</h2>
+      <p>如果未来应用功能发生变化，导致信息处理方式改变，我们会更新本政策并修改页面顶部显示的生效日期。重大变更将在应用内适当位置提示。本政策当前适用于版本 1.0.0。</p>
+    </section>
+
+    <section id="s9">
+      <h2>9. 联系我们</h2>
+      <!-- 如有公开的开发者邮箱，请将下一句替换为实际联系方式 -->
+      <p>如对本隐私政策或应用的数据处理有任何疑问、意见或请求，请通过应用发布页面或项目仓库中列出的开发者联系方式与我们联系。我们会在收到反馈后尽快回复。</p>
+    </section>
+
+    <footer>
+      <span>2048 手表版 · 隐私政策 · 生效日期 2026 年 11 月 29 日</span>
+      <span><a href="app-intro.html">返回应用简介</a></span>
+    </footer>
+  </main>
+</body>
+</html>
