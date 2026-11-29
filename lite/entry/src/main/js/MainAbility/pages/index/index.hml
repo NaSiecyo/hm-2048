@@ -1,0 +1,77 @@
+<stack class="page">
+  <div class="content" @swipe="onSwipe">
+    <div class="header" style="{{headerStyle}}">
+      <div class="brand">
+        <text class="brand-title" style="{{brandTitleStyle}}">2048</text>
+        <text class="brand-sub" style="{{brandSubStyle}}">SPORT</text>
+      </div>
+      <div class="stats">
+        <div class="stat" style="{{statStyle}}">
+          <text class="stat-label" style="{{statLabelStyle}}">本局</text>
+          <text class="stat-value" style="{{statValueStyle}}">{{score}}</text>
+        </div>
+        <div class="stat" style="{{statStyle}}">
+          <text class="stat-label" style="{{statLabelStyle}}">最佳</text>
+          <text class="stat-value" style="{{bestStyle}}">{{best}}</text>
+        </div>
+      </div>
+    </div>
+
+    <div class="board" style="{{boardStyle}}">
+      <div class="row" style="{{rowStyle}}">
+        <div class="cell" style="{{cellStyle}}" for="{{row0}}">
+          <div class="tile" style="{{$item.tileStyle}}" if="{{$item.value > 0}}">
+            <text class="tile-text" style="{{$item.textStyle}}">{{$item.text}}</text>
+          </div>
+        </div>
+      </div>
+      <div class="row" style="{{rowStyle}}">
+        <div class="cell" style="{{cellStyle}}" for="{{row1}}">
+          <div class="tile" style="{{$item.tileStyle}}" if="{{$item.value > 0}}">
+            <text class="tile-text" style="{{$item.textStyle}}">{{$item.text}}</text>
+          </div>
+        </div>
+      </div>
+      <div class="row" style="{{rowStyle}}">
+        <div class="cell" style="{{cellStyle}}" for="{{row2}}">
+          <div class="tile" style="{{$item.tileStyle}}" if="{{$item.value > 0}}">
+            <text class="tile-text" style="{{$item.textStyle}}">{{$item.text}}</text>
+          </div>
+        </div>
+      </div>
+      <div class="row" style="{{rowStyle}}">
+        <div class="cell" style="{{cellStyle}}" for="{{row3}}">
+          <div class="tile" style="{{$item.tileStyle}}" if="{{$item.value > 0}}">
+            <text class="tile-text" style="{{$item.textStyle}}">{{$item.text}}</text>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="footer" style="{{footerStyle}}">
+      <div class="btn" style="{{undoBtnStyle}}" @click="onUndo">
+        <text class="btn-text" style="{{undoTextStyle}}">撤销</text>
+      </div>
+      <div class="btn" style="{{restartBtnStyle}}" @click="onRestartRequest">
+        <text class="btn-text" style="{{restartTextStyle}}">重开</text>
+      </div>
+    </div>
+  </div>
+
+  <div class="overlay" if="{{overlayVisible}}">
+    <div class="panel" style="{{panelStyle}}">
+      <text class="panel-title" style="{{panelTitleStyle}}">{{overlayTitle}}</text>
+      <text class="panel-hint" style="{{panelHintStyle}}">{{overlayHint}}</text>
+      <text class="panel-score" style="{{panelScoreStyle}}" if="{{showScore}}">{{overlayScore}}</text>
+      <text class="panel-label" style="{{panelLabelStyle}}" if="{{showScore}}">本局得分</text>
+      <div class="panel-actions" style="{{panelActionsStyle}}">
+        <div class="action" style="{{primaryStyle}}" @click="onPrimary">
+          <text class="action-text" style="{{primaryTextStyle}}">{{primaryLabel}}</text>
+        </div>
+        <div class="action" style="{{secondaryStyle}}" @click="onSecondary">
+          <text class="action-text" style="{{secondaryTextStyle}}">{{secondaryLabel}}</text>
+        </div>
+      </div>
+    </div>
+  </div>
+</stack>

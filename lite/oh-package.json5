@@ -1,0 +1,8 @@
+{
+  "modelVersion": "26.0.0",
+  "description": "2048 for Lite Wearable (HUAWEI WATCH GT / Fit)",
+  "dependencies": {
+  },
+  "devDependencies": {
+  }
+}

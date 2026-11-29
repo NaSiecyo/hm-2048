@@ -1,0 +1,630 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>2048 手表版 · 设计预览</title>
+<style>
+  :root {
+    --ink: #F5F7FA;
+    --muted: #747D8C;
+    --accent: #F2B179;
+    --board: #111318;
+    --empty: #1B1D23;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; width: 100%; height: 100%; }
+  body {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    background:
+      radial-gradient(ellipse at 50% 34%, #1A2029 0%, #0A0D13 42%, #030405 78%);
+    font-family: "HarmonyOS Sans SC", "Microsoft YaHei UI", "Segoe UI", sans-serif;
+    color: var(--ink);
+  }
+  .stage {
+    width: 700px;
+    height: 700px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+  }
+  .stage::before {
+    content: "";
+    position: absolute;
+    inset: 14% 16%;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(242,177,121,.10), rgba(242,177,121,0) 66%);
+    filter: blur(18px);
+  }
+  .watch {
+    position: relative;
+    width: 536px;
+    height: 536px;
+    border-radius: 50%;
+    padding: 35px;
+    background:
+      conic-gradient(from 210deg, #171A1F, #454B54 9%, #111318 17%, #2C3138 30%, #090B0F 46%, #383E46 62%, #14171C 74%, #4B515A 86%, #171A1F);
+    box-shadow:
+      0 36px 70px rgba(0,0,0,.72),
+      0 8px 18px rgba(0,0,0,.6),
+      inset 0 2px 3px rgba(255,255,255,.22),
+      inset 0 -3px 8px rgba(0,0,0,.9);
+  }
+  .watch::before {
+    content: "";
+    position: absolute;
+    inset: 9px;
+    border-radius: 50%;
+    border: 1px solid rgba(255,255,255,.10);
+    box-shadow: inset 0 0 18px rgba(0,0,0,.9);
+  }
+  .watch::after {
+    content: "";
+    position: absolute;
+    inset: 25px;
+    border-radius: 50%;
+    border: 7px solid #020305;
+    box-shadow: 0 0 0 2px #30363E, inset 0 0 22px rgba(0,0,0,.85);
+  }
+  .crown {
+    position: absolute;
+    right: -12px;
+    top: 204px;
+    width: 20px;
+    height: 76px;
+    border-radius: 6px 11px 11px 6px;
+    background: linear-gradient(90deg, #1B1F25, #5B626C 38%, #2A2F36 74%, #0B0D11);
+    box-shadow: 4px 4px 10px rgba(0,0,0,.65), inset 0 1px 1px rgba(255,255,255,.3);
+  }
+  .crown::after {
+    content: "";
+    position: absolute;
+    left: 2px; right: 2px; top: 10px; height: 56px;
+    border-radius: 4px;
+    background: repeating-linear-gradient(180deg, rgba(255,255,255,.12) 0 1px, rgba(0,0,0,.25) 1px 4px);
+    opacity: .65;
+  }
+  .screen {
+    position: absolute;
+    inset: 35px;
+    width: 466px;
+    height: 466px;
+    border-radius: 50%;
+    overflow: hidden;
+    background:
+      radial-gradient(circle at 50% 19%, rgba(28,40,55,.55), rgba(5,7,11,0) 54%),
+      linear-gradient(155deg, #111A26 0%, #080C13 55%, #030405 100%);
+    box-shadow:
+      inset 0 0 0 1px rgba(255,255,255,.05),
+      inset 0 0 46px rgba(0,0,0,.55);
+    user-select: none;
+    touch-action: none;
+  }
+  .screen::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    border-radius: 50%;
+    background: radial-gradient(circle at 50% 44%, rgba(0,0,0,0) 53%, rgba(0,0,0,.28) 100%);
+  }
+  .ui {
+    position: absolute;
+    inset: 0;
+    transform-origin: 50% 50%;
+  }
+
+  .header {
+    position: absolute;
+    top: 28px;
+    left: 50%;
+    width: 196px;
+    height: 36px;
+    transform: translateX(-50%);
+    display: flex;
+    align-items: center;
+  }
+  .wordmark { display: flex; flex-direction: column; line-height: 1; }
+  .wordmark b {
+    font-size: 21px;
+    letter-spacing: .8px;
+    font-weight: 800;
+    color: var(--accent);
+    text-shadow: 0 2px 8px rgba(242,177,121,.18);
+  }
+  .wordmark span {
+    margin-top: 3px;
+    font-size: 8.4px;
+    line-height: 1;
+    letter-spacing: 2.2px;
+    font-weight: 600;
+    color: #5E6673;
+  }
+  .stats { margin-left: auto; display: flex; gap: 10px; }
+  .stat {
+    width: 54px;
+    height: 36px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    line-height: 1;
+    transition: transform .2s ease-out;
+  }
+  .stat label { font-size: 11px; font-weight: 500; color: var(--muted); }
+  .stat strong {
+    margin-top: 4px;
+    font-size: 18.4px;
+    font-weight: 800;
+    color: var(--ink);
+    font-variant-numeric: tabular-nums;
+    transition: color .2s;
+  }
+  .stat.accent strong { color: var(--accent); }
+
+  .board {
+    position: absolute;
+    top: 70px;
+    left: 50%;
+    width: 320px;
+    height: 320px;
+    padding: 18px;
+    transform: translateX(-50%);
+    display: grid;
+    grid-template-columns: repeat(4, 64.25px);
+    grid-template-rows: repeat(4, 64.25px);
+    gap: 9px;
+    border-radius: 42px;
+    background: var(--board);
+    box-shadow: inset 0 0 0 2px #252932, 0 12px 28px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.035);
+    clip-path: inset(0 round 42px);
+    transition: transform .12s ease-out;
+  }
+  .board.pop { transform: translateX(-50%) scale(.985); }
+  .cell {
+    position: relative;
+    width: 64.25px;
+    height: 64.25px;
+    border-radius: 13px;
+    background: var(--empty);
+    box-shadow: inset 0 1px 1px rgba(255,255,255,.025);
+  }
+  .tile {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 13px;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -.4px;
+    line-height: 1;
+    border: 1px solid rgba(255,255,255,.12);
+    box-shadow: 0 3px 7px rgba(0,0,0,.22), inset 0 1px 0 rgba(255,255,255,.22);
+    animation: tile-in .15s cubic-bezier(.2,.8,.3,1.2) both;
+  }
+  @keyframes tile-in {
+    from { transform: scale(.72); opacity: .6; }
+    to { transform: scale(1); opacity: 1; }
+  }
+
+  .footer {
+    position: absolute;
+    top: 396px;
+    left: 50%;
+    width: 152px;
+    height: 36px;
+    transform: translateX(-50%);
+    display: flex;
+    gap: 16px;
+  }
+  .btn {
+    width: 68px;
+    height: 36px;
+    border: 1px solid #323A48;
+    border-radius: 18px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14.4px;
+    font-weight: 600;
+    color: #D7DDE7;
+    background: linear-gradient(180deg, #1C2230, #151A23);
+    box-shadow: 0 2px 6px rgba(0,0,0,.3), inset 0 1px 0 rgba(255,255,255,.05);
+    cursor: pointer;
+    transition: transform .1s, opacity .2s;
+  }
+  .btn:active { transform: scale(.95); }
+  .btn[disabled] { opacity: .45; color: #626A78; pointer-events: none; border-color: #1E232C; background: #12161E; }
+
+  .overlay {
+    position: absolute;
+    inset: 0;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    background: rgba(3,5,10,.80);
+    backdrop-filter: blur(2px);
+    z-index: 5;
+    animation: fade-in .16s ease-out both;
+  }
+  .overlay.show { display: flex; }
+  @keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
+  .dialog {
+    width: 296px;
+    padding: 36px 28px 28px;
+    border-radius: 36px;
+    background: linear-gradient(165deg, #1A202A, #141920 72%);
+    border: 1px solid #2A313D;
+    box-shadow: 0 24px 48px rgba(0,0,0,.75), inset 0 1px 0 rgba(255,255,255,.055);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    animation: dialog-in .18s cubic-bezier(.2,.8,.3,1.1) both;
+  }
+  @keyframes dialog-in { from { transform: scale(.94); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+  .dialog h2 { margin: 0 0 4px; font-size: 30px; line-height: 1.1; letter-spacing: .6px; font-weight: 800; }
+  .dialog .eyebrow {
+    margin: 0 0 20px;
+    font-size: 16px;
+    font-weight: 600;
+    letter-spacing: 4px;
+    color: #C8A176;
+  }
+  .dialog .caption { margin: 2px 0 28px; font-size: 13px; color: #78818F; }
+  .dialog .score {
+    font-size: 50px;
+    line-height: 1;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -.8px;
+  }
+  .dialog .score-label { margin: 5px 0 28px; font-size: 13px; color: #78818F; }
+  .dialog .hint { margin: 2px 0 24px; font-size: 13px; color: #78818F; }
+  .dialog .hint.gold { color: var(--accent); }
+  .dialog .actions { display: flex; gap: 16px; }
+  .dialog .actions .btn {
+    width: 112px;
+    height: 56px;
+    border-radius: 28px;
+    font-size: 17px;
+  }
+  .dialog .actions .btn.primary {
+    color: #201207;
+    background: linear-gradient(180deg, #F7C08D, #F2B179);
+    border-color: #F2B179;
+    box-shadow: 0 6px 16px rgba(242,177,121,.24), inset 0 1px 0 rgba(255,255,255,.5);
+  }
+  .dialog .actions .btn.primary:active { transform: scale(.96); }
+  .dialog .actions .btn[disabled] { opacity: .35; }
+
+  .caption-outside {
+    position: absolute;
+    left: 0; right: 0; bottom: 20px;
+    text-align: center;
+    font-size: 12px;
+    letter-spacing: .22em;
+    color: #555E6C;
+    font-weight: 600;
+  }
+  .caption-outside b { color: #8A94A4; font-weight: 700; }
+
+  @media (max-width: 720px), (max-height: 720px) {
+    .stage { transform: scale(.84); }
+  }
+</style>
+</head>
+<body>
+<div class="stage">
+  <div class="watch">
+    <div class="crown" aria-hidden="true"></div>
+    <div class="screen">
+      <div class="ui" id="ui">
+        <div class="header">
+          <div class="wordmark"><b>2048</b><span>WATCH</span></div>
+          <div class="stats">
+            <div class="stat" id="scoreStat"><label>本局</label><strong id="score">0</strong></div>
+            <div class="stat" id="bestStat"><label>最佳</label><strong id="best">0</strong></div>
+          </div>
+        </div>
+        <div class="board" id="board" aria-label="2048 棋盘"></div>
+        <div class="footer">
+          <button class="btn" id="undo" type="button">撤销</button>
+          <button class="btn" id="restart" type="button">重开</button>
+        </div>
+        <div class="overlay" id="overlay">
+          <div class="dialog" id="dialog"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="caption-outside"><b>2048 WATCH</b> &nbsp;·&nbsp; HARMONYOS 6 &nbsp;·&nbsp; 466 × 466</div>
+</div>
+
+<script>
+(() => {
+  const COLORS = {
+    2: ['#EEE4DA', '#3B342B', '#D8CBB8'],
+    4: ['#EDE0C8', '#3B342B', '#D8CBB8'],
+    8: ['#F2B179', '#FFF9F0', 'rgba(255,255,255,.15)'],
+    16: ['#F59563', '#FFF9F0', 'rgba(255,255,255,.15)'],
+    32: ['#F67C5F', '#FFF9F0', 'rgba(255,255,255,.15)'],
+    64: ['#F65E3B', '#FFF9F0', 'rgba(255,255,255,.15)'],
+    128: ['#EDCF72', '#3B342B', 'rgba(255,255,255,.22)'],
+    256: ['#EDCC61', '#3B342B', 'rgba(255,255,255,.22)'],
+    512: ['#EDC850', '#3B342B', 'rgba(255,255,255,.22)'],
+    1024: ['#EDC53F', '#3B342B', 'rgba(255,255,255,.22)'],
+    2048: ['#EDC22E', '#3B342B', 'rgba(255,255,255,.28)'],
+    4096: ['#3C3A32', '#FFF9F0', 'rgba(255,255,255,.12)'],
+    8192: ['#2F2D27', '#FFF9F0', 'rgba(255,255,255,.12)']
+  };
+  const FONT = v => String(v).length <= 2 ? 30 : String(v).length === 3 ? 26 : String(v).length === 4 ? 21 : String(v).length === 5 ? 18 : 15;
+  const params = new URLSearchParams(location.search);
+  const state = params.get('state') || 'play';
+
+  const PRESETS = {
+    play: {
+      board: [[2, 8, 32, 4], [16, 64, 128, 8], [4, 256, 512, 32], [2, 16, 64, 1024]],
+      score: 12840, best: 24576
+    },
+    win: {
+      board: [[2, 4, 8, 16], [32, 64, 128, 256], [512, 1024, 2048, 2], [4, 8, 16, 32]],
+      score: 28672, best: 28672
+    },
+    gameover: {
+      board: [[2, 4, 2, 4], [4, 2, 4, 2], [2, 4, 2, 4], [4, 2, 4, 2]],
+      score: 1832, best: 24576
+    },
+    restart: {
+      board: [[2, 8, 32, 4], [16, 64, 128, 8], [4, 256, 512, 32], [2, 16, 64, 1024]],
+      score: 12840, best: 24576
+    },
+    fresh: {
+      board: [[0, 2, 0, 0], [0, 0, 0, 0], [0, 0, 4, 0], [0, 0, 0, 0]],
+      score: 0, best: 24576
+    }
+  };
+
+  let game = JSON.parse(JSON.stringify(PRESETS[state] ? PRESETS[state].board : PRESETS.play.board));
+  let score = PRESETS[state] ? PRESETS[state].score : 0;
+  let best = PRESETS[state] ? PRESETS[state].best : 0;
+  let previous = null;
+  let overlay = 'none';
+  let winAck = false;
+  let newRecord = false;
+
+  const $ = id => document.getElementById(id);
+  const boardEl = $('board');
+  const scoreEl = $('score');
+  const bestEl = $('best');
+  const overlayEl = $('overlay');
+  const dialogEl = $('dialog');
+
+  function fmt(n) {
+    if (n >= 1000000) return Math.floor(n / 1000000) + 'm';
+    if (n >= 10000) return Math.floor(n / 1000) + 'k';
+    return String(n);
+  }
+
+  function renderBoard(animate = false) {
+    boardEl.innerHTML = '';
+    for (let r = 0; r < 4; r++) {
+      for (let c = 0; c < 4; c++) {
+        const cell = document.createElement('div');
+        cell.className = 'cell';
+        const v = game[r][c];
+        if (v) {
+          const [bg, fg, border] = COLORS[v] || COLORS[4096];
+          const tile = document.createElement('div');
+          tile.className = 'tile';
+          tile.textContent = v;
+          tile.style.background = `linear-gradient(150deg, ${bg}, ${shade(bg, -8)})`;
+          tile.style.color = fg;
+          tile.style.borderColor = border;
+          tile.style.fontSize = FONT(v) + 'px';
+          if (!animate) tile.style.animation = 'none';
+          cell.appendChild(tile);
+        }
+        boardEl.appendChild(cell);
+      }
+    }
+    scoreEl.textContent = fmt(score);
+    bestEl.textContent = fmt(best);
+    $('undo').disabled = !previous;
+    $('scoreStat').classList.toggle('accent', newRecord);
+    $('bestStat').classList.toggle('accent', newRecord);
+  }
+
+  function shade(hex, amt) {
+    const n = parseInt(hex.slice(1), 16);
+    const f = v => Math.max(0, Math.min(255, v + amt));
+    return '#' + [f(n >> 16), f((n >> 8) & 255), f(n & 255)].map(v => v.toString(16).padStart(2, '0')).join('');
+  }
+
+  function pulse(el) {
+    el.style.transform = 'scale(1.16)';
+    setTimeout(() => { el.style.transform = 'scale(1)'; }, 220);
+  }
+
+  function snapshot() {
+    previous = { board: game.map(r => r.slice()), score };
+  }
+
+  function slide(dir) {
+    const before = JSON.stringify(game) + '|' + score;
+    const oldBest = best;
+    const oldScore = score;
+    const rows = [];
+    for (let i = 0; i < 4; i++) {
+      let line = [];
+      for (let j = 0; j < 4; j++) {
+        let v;
+        if (dir === 'left') v = game[i][j];
+        else if (dir === 'right') v = game[i][3 - j];
+        else if (dir === 'up') v = game[j][i];
+        else v = game[3 - j][i];
+        if (v) line.push(v);
+      }
+      const merged = [];
+      for (let k = 0; k < line.length; k++) {
+        if (line[k] === line[k + 1]) {
+          const value = line[k] * 2;
+          merged.push(value);
+          score += value;
+          k++;
+        } else merged.push(line[k]);
+      }
+      while (merged.length < 4) merged.push(0);
+      if (dir === 'right' || dir === 'down') merged.reverse();
+      rows.push(merged);
+    }
+    if (dir === 'left' || dir === 'right') game = rows;
+    else {
+      const next = [[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0]];
+      for (let r = 0; r < 4; r++) for (let c = 0; c < 4; c++) next[r][c] = rows[c][r];
+      game = next;
+    }
+    if (before === JSON.stringify(game) + '|' + score) return false;
+    spawn();
+    if (score > best) best = score;
+    if (score > oldBest) newRecord = true;
+    if (score !== oldScore) pulse(scoreEl);
+    return true;
+  }
+
+  function spawn() {
+    const empty = [];
+    for (let r = 0; r < 4; r++) for (let c = 0; c < 4; c++) if (!game[r][c]) empty.push([r, c]);
+    if (!empty.length) return;
+    const [r, c] = empty[Math.floor(Math.random() * empty.length)];
+    game[r][c] = Math.random() < 0.9 ? 2 : 4;
+  }
+
+  function hasWon() { return game.some(row => row.some(v => v >= 2048)); }
+  function canMove() {
+    for (let r = 0; r < 4; r++) for (let c = 0; c < 4; c++) {
+      if (!game[r][c]) return true;
+      if (c < 3 && game[r][c] === game[r][c + 1]) return true;
+      if (r < 3 && game[r][c] === game[r + 1][c]) return true;
+    }
+    return false;
+  }
+
+  function move(dir) {
+    if (overlay !== 'none') return;
+    const keep = previous;
+    snapshot();
+    if (!slide(dir)) { previous = keep; return; }
+    boardEl.classList.add('pop');
+    setTimeout(() => boardEl.classList.remove('pop'), 120);
+    renderBoard(true);
+    setTimeout(() => {
+      if (!winAck && hasWon()) { winAck = true; show('win'); }
+      else if (!canMove()) show('gameover');
+    }, 220);
+  }
+
+  function show(kind) {
+    overlay = kind;
+    overlayEl.classList.add('show');
+    if (kind === 'win') {
+      dialogEl.innerHTML = `
+        <h2 style="color:var(--accent);font-size:58px;letter-spacing:1.5px">2048</h2>
+        <p class="eyebrow" style="margin-top:4px">达成</p>
+        <div class="score">${fmt(score)}</div>
+        <div class="score-label">本局得分</div>
+        <div class="actions">
+          <button class="btn primary" data-action="continue">继续</button>
+          <button class="btn" data-action="new">重开</button>
+        </div>`;
+    } else if (kind === 'gameover') {
+      dialogEl.innerHTML = `
+        <h2>本局结束</h2>
+        <p class="hint ${newRecord ? 'gold' : ''}">${newRecord ? '刷新最佳成绩' : '没有可以移动的方块'}</p>
+        <div class="score">${fmt(score)}</div>
+        <div class="score-label">本局得分</div>
+        <div class="actions">
+          <button class="btn primary" data-action="new">再来一局</button>
+          <button class="btn" data-action="undo" ${previous ? '' : 'disabled'}>撤销</button>
+        </div>`;
+    } else {
+      dialogEl.innerHTML = `
+        <h2>重新开始？</h2>
+        <p class="hint">当前进度将被清空</p>
+        <div class="actions">
+          <button class="btn" data-action="cancel">取消</button>
+          <button class="btn primary" data-action="new">开始</button>
+        </div>`;
+    }
+  }
+
+  function hide() {
+    overlay = 'none';
+    overlayEl.classList.remove('show');
+  }
+
+  function reset() {
+    game = [[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0]];
+    score = 0;
+    previous = null;
+    winAck = false;
+    newRecord = false;
+    spawn(); spawn();
+    renderBoard(false);
+    hide();
+  }
+
+  function undo() {
+    if (!previous) return;
+    game = previous.board;
+    score = previous.score;
+    previous = null;
+    renderBoard(false);
+    hide();
+  }
+
+  document.addEventListener('click', e => {
+    const action = e.target.closest('[data-action]')?.dataset.action;
+    if (!action) {
+      return;
+    }
+    if (action === 'continue') { hide(); }
+    else if (action === 'cancel') { hide(); }
+    else if (action === 'undo') { undo(); }
+    else if (action === 'new') { reset(); }
+  });
+
+  $('undo').addEventListener('click', undo);
+  $('restart').addEventListener('click', () => show('restart'));
+
+  const KEYS = { ArrowLeft: 'left', ArrowRight: 'right', ArrowUp: 'up', ArrowDown: 'down', a: 'left', d: 'right', w: 'up', s: 'down' };
+  window.addEventListener('keydown', e => {
+    const dir = KEYS[e.key];
+    if (dir) { e.preventDefault(); move(dir); }
+    if (e.key === 'z') undo();
+  });
+
+  let start = null;
+  boardEl.addEventListener('pointerdown', e => { start = { x: e.clientX, y: e.clientY }; });
+  boardEl.addEventListener('pointerup', e => {
+    if (!start) return;
+    const dx = e.clientX - start.x, dy = e.clientY - start.y;
+    start = null;
+    if (Math.max(Math.abs(dx), Math.abs(dy)) < 28) return;
+    move(Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'right' : 'left') : (dy > 0 ? 'down' : 'up'));
+  });
+
+  if (state === 'win') { winAck = false; renderBoard(false); show('win'); }
+  else if (state === 'gameover') { newRecord = false; renderBoard(false); show('gameover'); }
+  else if (state === 'restart') { renderBoard(false); show('restart'); }
+  else { renderBoard(false); }
+})();
+</script>
+</body>
+</html>
