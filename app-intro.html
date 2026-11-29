@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>2048 手表版 - 应用简介</title>
+  <style>
+    :root {
+      --bg: #0b0f14;
+      --surface: #141a22;
+      --surface-2: #1b232e;
+      --border: #293544;
+      --text: #e8eef5;
+      --muted: #9aa8b8;
+      --accent: #f2b237;
+      --accent-soft: rgba(242, 178, 55, .12);
+      --green: #57c98a;
+      --radius: 16px;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: system-ui, -apple-system, "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif;
+      line-height: 1.75;
+      -webkit-font-smoothing: antialiased;
+    }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .wrap { max-width: 980px; margin: 0 auto; padding: 0 24px; }
+
+    header.hero {
+      position: relative;
+      overflow: hidden;
+      padding: 72px 0 56px;
+      border-bottom: 1px solid var(--border);
+      background:
+        radial-gradient(600px 300px at 82% 12%, rgba(242, 178, 55, .16), transparent 70%),
+        radial-gradient(420px 260px at 8% 90%, rgba(87, 201, 138, .08), transparent 70%);
+    }
+    .brand { display: flex; align-items: center; gap: 20px; flex-wrap: wrap; }
+    .brand img {
+      width: 88px; height: 88px; border-radius: 20px;
+      background: #fff; padding: 6px;
+      box-shadow: 0 12px 40px rgba(0, 0, 0, .45);
+    }
+    h1 { font-size: clamp(30px, 5vw, 46px); line-height: 1.2; margin: 0; letter-spacing: .5px; }
+    .tagline { color: var(--muted); font-size: 17px; margin: 10px 0 0; }
+    .badges { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 24px; }
+    .badge {
+      font-size: 13px; padding: 5px 12px; border-radius: 999px;
+      border: 1px solid var(--border); background: var(--surface); color: var(--muted);
+    }
+    .badge.primary { border-color: rgba(242, 178, 55, .45); background: var(--accent-soft); color: var(--accent); }
+
+    section { padding: 46px 0 6px; }
+    h2 {
+      font-size: 23px; margin: 0 0 20px; padding-left: 14px;
+      border-left: 3px solid var(--accent); line-height: 1.3;
+    }
+    p { color: #ccd6e0; }
+    .lead { font-size: 16px; color: #ccd6e0; max-width: 760px; }
+
+    .tiles { display: grid; grid-template-columns: repeat(4, 58px); gap: 8px; margin: 18px 0 0; }
+    .tile {
+      height: 58px; border-radius: 12px; display: grid; place-items: center;
+      font-weight: 800; font-size: 19px; color: #1b1408; background: #f2b237;
+    }
+    .tile.t2 { background: #eee4da; } .tile.t4 { background: #ede0c8; }
+    .tile.t8 { background: #f2b179; } .tile.t16 { background: #f59563; }
+
+    .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+    .card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 20px 22px;
+    }
+    .card h3 { margin: 0 0 8px; font-size: 16px; }
+    .card p { margin: 0; font-size: 14px; color: var(--muted); line-height: 1.7; }
+    .card .num {
+      display: inline-grid; place-items: center; width: 28px; height: 28px;
+      border-radius: 8px; background: var(--accent-soft); color: var(--accent);
+      font-size: 13px; font-weight: 700; margin-bottom: 12px;
+    }
+
+    table { width: 100%; border-collapse: collapse; font-size: 14px; margin-top: 8px; }
+    th, td { text-align: left; padding: 13px 16px; border-bottom: 1px solid var(--border); vertical-align: top; }
+    th { color: var(--accent); font-weight: 600; background: var(--surface-2); }
+    td { color: #ccd6e0; }
+    tr:last-child td { border-bottom: none; }
+    .table-box { border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; }
+
+    .shots { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
+    figure { margin: 0; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px; }
+    figure img { display: block; width: 100%; max-width: 340px; margin: 0 auto; border-radius: 10px; }
+    figcaption { text-align: center; color: var(--muted); font-size: 13px; margin-top: 12px; }
+    .note { font-size: 13px; color: var(--muted); margin-top: 14px; }
+
+    .privacy-card {
+      display: flex; gap: 18px; align-items: flex-start; flex-wrap: wrap;
+      background: linear-gradient(120deg, rgba(87, 201, 138, .10), rgba(242, 178, 55, .06));
+      border: 1px solid var(--border); border-radius: var(--radius); padding: 24px;
+    }
+    .privacy-card h3 { margin: 0 0 6px; font-size: 17px; }
+    .privacy-card p { margin: 0; font-size: 14px; color: var(--muted); }
+    .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--green); margin-top: 9px; flex: none; }
+
+    footer {
+      margin-top: 56px; padding: 28px 0 40px; border-top: 1px solid var(--border);
+      color: var(--muted); font-size: 13px; display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap;
+    }
+    @media (max-width: 720px) {
+      .grid, .shots { grid-template-columns: 1fr; }
+      header.hero { padding: 48px 0 40px; }
+      .tiles { grid-template-columns: repeat(4, 48px); }
+      .tile { height: 48px; font-size: 16px; }
+    }
+    @media print {
+      body { background: #fff; color: #111; }
+      header.hero { background: none; border-color: #ccc; }
+      .card, figure, .table-box, .privacy-card { background: #fff; border-color: #ccc; }
+      .tagline, .card p, figcaption, .note, .privacy-card p, footer, p, td { color: #333; }
+      th { color: #111; background: #f2f2f2; }
+    }
+  </style>
+</head>
+<body>
+  <header class="hero">
+    <div class="wrap">
+      <div class="brand">
+        <img src="preview/app_icon_256.png" alt="2048 手表版应用图标">
+        <div>
+          <h1>2048 手表版</h1>
+          <p class="tagline">为 HarmonyOS 手表打造的 4×4 数字益智游戏，抬腕即可来一局。</p>
+        </div>
+      </div>
+      <div class="badges">
+        <span class="badge primary">版本 1.0.0</span>
+        <span class="badge">HarmonyOS wearable</span>
+        <span class="badge">Lite Wearable</span>
+        <span class="badge">离线单机</span>
+        <span class="badge">包名 com.linglab.watch2048</span>
+      </div>
+      <div class="tiles" aria-hidden="true">
+        <div class="tile t2">2</div><div class="tile t4">4</div>
+        <div class="tile t8">8</div><div class="tile t16">16</div>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section>
+      <h2>应用简介</h2>
+      <p class="lead">2048 手表版把经典数字合并玩法装进圆形表盘。滑动屏幕让相同数字相撞合并，一步步合成更大的数字，直到达成 2048。界面按手表屏幕重新设计，而不是直接照搬手机版：所有内容收敛在一块固定的 233vp 圆形安全画布内，在 466×466 圆屏上 1:1 显示，在其他尺寸的圆屏上等比缩放，棋盘四角不会被表盘裁切。</p>
+      <p>游戏规则保持原味，操作为单手滑动；退出或切到后台会自动存档，下次打开继续上一局。整个过程不需要联网，也不要求登录。</p>
+    </section>
+
+    <section>
+      <h2>主要功能</h2>
+      <div class="grid">
+        <div class="card"><div class="num">01</div><h3>经典 2048 玩法</h3><p>4×4 棋盘，上下左右四向滑动，相同数字合并计分。</p></div>
+        <div class="card"><div class="num">02</div><h3>撤销与重开</h3><p>走错一步可撤销；重新开始带二次确认，避免误触。</p></div>
+        <div class="card"><div class="num">03</div><h3>分数记录</h3><p>显示本局得分与历史最佳，自动保存，随时接着玩。</p></div>
+        <div class="card"><div class="num">04</div><h3>胜负反馈</h3><p>达成 2048 弹出胜利面板，可继续冲高分；无路可走时提示结束。</p></div>
+        <div class="card"><div class="num">05</div><h3>为圆屏而设计</h3><p>233vp 安全布局、OLED 深色配色、合并弹跳与得分脉冲动效。</p></div>
+        <div class="card"><div class="num">06</div><h3>便捷操作</h3><p>手表上滑动操作；模拟器和浏览器预览还支持键盘方向键。运动手表版带振动反馈。</p></div>
+      </div>
+    </section>
+
+    <section>
+      <h2>适用设备</h2>
+      <p class="lead">同一套游戏规则提供两个版本，请按手表型号选择。</p>
+      <div class="table-box">
+        <table>
+          <thead><tr><th>版本</th><th>适用设备</th><th>技术栈</th><th>安装方式</th></tr></thead>
+          <tbody>
+            <tr>
+              <td>智能手表版<br>（根目录工程）</td>
+              <td>Watch 4/5、Ultimate 等，设备类型 <code>wearable</code>；参考屏幕 466×466、320dpi 圆形表盘</td>
+              <td>ArkTS + ArkUI（Stage 模型）</td>
+              <td>DevEco Studio Run 或 hdc 安装，可自动签名</td>
+            </tr>
+            <tr>
+              <td>运动手表版<br>（独立工程 hm-2048-lite）</td>
+              <td>GT、Watch D、Fit 等，设备类型 <code>liteWearable</code></td>
+              <td>JS + HML + CSS（FA 模型）</td>
+              <td>手机「应用调测助手」，需手动签名</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="note">智能手表版要求 HarmonyOS SDK 6.0.0(20) 及以上构建环境。仓库中的 HAP 为未签名构建产物，不能直接安装到手表，需先完成签名。</p>
+    </section>
+
+    <section>
+      <h2>界面预览</h2>
+      <div class="shots">
+        <figure><img src="preview/watch-main.png" alt="游戏进行中界面"><figcaption>进行中</figcaption></figure>
+        <figure><img src="preview/watch-win.png" alt="达成 2048 胜利界面"><figcaption>达成 2048</figcaption></figure>
+        <figure><img src="preview/watch-gameover.png" alt="本局结束界面"><figcaption>本局结束</figcaption></figure>
+        <figure><img src="preview/watch-restart.png" alt="重新开始确认界面"><figcaption>重新开始确认</figcaption></figure>
+      </div>
+      <p class="note">以上为设计预览图，与 ArkUI 页面使用相同的尺寸、配色和文案，并非手表实机截图。</p>
+    </section>
+
+    <section>
+      <h2>隐私与安全</h2>
+      <div class="privacy-card">
+        <span class="dot" aria-hidden="true"></span>
+        <div>
+          <h3>游戏数据只保存在手表本机</h3>
+          <p>应用不联网、不登录、不收集个人信息，也不含广告或统计 SDK。运动手表版仅申请振动权限，用于合并方块和游戏结束时的触觉反馈。详情请阅读 <a href="privacy-policy.html">隐私政策</a>。</p>
+        </div>
+      </div>
+    </section>
+
+    <footer>
+      <span>2048 手表版 · 应用简介 · 版本 1.0.0</span>
+      <span><a href="privacy-policy.html">查看隐私政策</a></span>
+    </footer>
+  </main>
+</body>
+</html>
